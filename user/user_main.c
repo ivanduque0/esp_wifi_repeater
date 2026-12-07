@@ -4117,6 +4117,7 @@ void wifi_handle_event_cb(System_Event_t *evt)
             return;
         }
 
+#ifndef REPEATER_MODE
         // Reason 8 (ASSOC_LEAVE) is our own disconnect, not an uplink failure
         if (config.ap_on && config.auto_connect &&
             evt->event_info.disconnected.reason != 8 &&
@@ -4127,6 +4128,10 @@ void wifi_handle_event_cb(System_Event_t *evt)
             sta_pause_pending = true;
             sta_backoff_cnt = (sta_fail_count >= STA_MAX_FAILS) ? STA_RETRY_INTERVAL : STA_ATTEMPT_GAP;
         }
+#else
+        // No backoff in bridge mode: its AP has no DHCP server of its own, so
+        // without the uplink its clients get no network. The SDK keeps retrying.
+#endif
 
         break;
 
